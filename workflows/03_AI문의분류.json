@@ -1,0 +1,210 @@
+{
+  "name": "3. AI 문의 분류",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI 문의 접수",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "이름"
+            },
+            {
+              "fieldLabel": "내용",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9e2b8936-e705-45e0-91b7-226e7c2e23f8",
+      "name": "On form submission"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.내용 }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "category",
+              "description": "문의 종류. 환불, 배송, 사용법, 기타 중 하나만 고른다"
+            },
+            {
+              "name": "reply",
+              "description": "고객에게 보낼 정중한 한국어 답장. 2문장으로 쓴다"
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "당신은 친절한 고객 상담원입니다. 고객의 글을 읽고 category 를 하나 고르세요. reply 에는 고객에게 보낼 답장을 직접 지어서 쓰세요. 빈칸으로 두지 마세요."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f4e3e70b-40c6-4382-b983-cccc3b33f219",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "model": "gemma3:4b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        296,
+        232
+      ],
+      "id": "c17407d1-699f-4981-98e5-c20df93f0dac",
+      "name": "Ollama Chat Model"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "AI답변목록"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('On form submission').item.json.이름 }}",
+            "content": "={{ $('On form submission').item.json.내용 }}",
+            "category": "={{ $json.output.category }}",
+            "reply": "={{ $json.output.reply }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reply",
+              "displayName": "reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        0
+      ],
+      "id": "683277f4-dd91-40cf-979f-094351376780",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "=[{{ $json.category }}] 문의로 접수했습니다",
+        "completionMessage": "={{ $json.reply }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        800,
+        0
+      ],
+      "id": "391c8aa6-1ccd-4384-b09d-da7c770d3d61",
+      "name": "Form"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

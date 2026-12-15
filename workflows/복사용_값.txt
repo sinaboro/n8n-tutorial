@@ -1,0 +1,44 @@
+﻿n8n 첫걸음 - 복사용 값
+
+{{ }} 가 들어간 값은 칸에 = 를 먼저 친 다음 붙여넣으세요.
+
+[1-3. n8n 켜기]
+http://localhost:5678
+
+[2-3. 날씨 가져오기 (HTTP Request)]
+https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia/Seoul&forecast_days=1
+
+[2-4. 비가 올까? (If)]
+{{ $json.daily.precipitation_probability_max[0] }}
+
+[2-5. 문구 만들기 (Edit Fields)]
+☔ 우산 챙기세요! 비 올 확률 {{ $json.daily.precipitation_probability_max[0] }}%, 최고 {{ $json.daily.temperature_2m_max[0] }}도
+🌤 오늘은 우산 없이 나가도 됩니다. 최고 {{ $json.daily.temperature_2m_max[0] }}도, 최저 {{ $json.daily.temperature_2m_min[0] }}도
+
+[3-3. 표에 저장하기 (Data table)]
+{{ $json.이름 }}
+{{ $json.유형 }}
+{{ $json.내용 }}
+
+[3-4. 긴급인지 나누기 (If)]
+{{ $json.type }}
+
+[3-5. 제출한 사람에게 보여 줄 화면 (Form Ending)]
+{{ $json.name }}님, 담당자가 10분 안에 연락드리겠습니다.
+{{ $json.name }}님, 1일 안에 답변드리겠습니다.
+
+[4-4. AI 에게 시킬 일 적기 (Information Extractor)]
+{{ $json.내용 }}
+문의 종류. 환불, 배송, 사용법, 기타 중 하나만 고른다
+고객에게 보낼 정중한 한국어 답장. 2문장으로 쓴다
+당신은 친절한 고객 상담원입니다. 고객의 글을 읽고 category 를 하나 고르세요. reply 에는 고객에게 보낼 답장을 직접 지어서 쓰세요. 빈칸으로 두지 마세요.
+
+[4-7. 표에 저장하기]
+{{ $('On form submission').item.json.이름 }}
+{{ $('On form submission').item.json.내용 }}
+{{ $json.output.category }}
+{{ $json.output.reply }}
+
+[4-8. 답장 보여 주기]
+[{{ $json.category }}] 문의로 접수했습니다
+{{ $json.reply }}

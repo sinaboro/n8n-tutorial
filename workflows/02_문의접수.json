@@ -1,0 +1,217 @@
+{
+  "name": "2. 문의 접수",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "문의 접수",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "이름"
+            },
+            {
+              "fieldLabel": "유형",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "일반"
+                  },
+                  {
+                    "option": "긴급"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "내용",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b0c8b09a-ab8f-4d5a-a2f7-ecb9d3fc01b7",
+      "name": "On form submission"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "문의목록"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.이름 }}",
+            "type": "={{ $json.유형 }}",
+            "content": "={{ $json.내용 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d5148c98-6668-4d87-ad5d-ce9dd3886702",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "20f3d0bf-1ae4-4c1a-beed-03e89ac4d750",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "긴급",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "431aed8e-0deb-4d5d-a98a-4791d5f3c2dd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "🚨 긴급 문의로 접수했습니다",
+        "completionMessage": "={{ $json.name }}님, 담당자가 10분 안에 연락드리겠습니다.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "f47ad8ce-fcd8-4779-b616-e6f32c81aef6",
+      "name": "Form"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "접수했습니다",
+        "completionMessage": "={{ $json.name }}님, 1일 안에 답변드리겠습니다.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        672,
+        96
+      ],
+      "id": "cf7a588e-a9c6-452d-866a-507df009703d",
+      "name": "Form1"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
