@@ -65,9 +65,9 @@ h2 { font-size: 18pt; line-height: 1.3; color: #fff; background: %(navy)s; borde
   padding: 4mm 5mm; margin: 0 0 6mm; }
 h3 { font-size: 13.5pt; color: %(navy)s; margin: 7mm 0 2mm; } h4 { font-size: 11.3pt; margin: 5mm 0 2mm; color: #03588c; }
 h2, h3, h4, h3 + p, p:has(+ .step) { break-after: avoid; }
-.toc a { display: flex; color: #374151; text-decoration: none; font-size: 9.6pt; line-height: 4.9mm; padding-left: 6mm; }
-.toc a.ch { color: #111; font-weight: bold; font-size: 10.8pt; line-height: 5.8mm; padding: 0; margin-top: 1.1mm; }
-.toc i { flex: 1; overflow: hidden; white-space: nowrap; direction: rtl; margin: 0 2mm; font-style: normal; letter-spacing: 1.2mm; height: 5mm; }
+.toc a { display: flex; break-inside: avoid; color: #374151; text-decoration: none; font-size: 9.6pt; line-height: 4.6mm; padding-left: 6mm; }
+.toc a.ch { color: #111; font-weight: bold; font-size: 10.8pt; line-height: 5.4mm; padding: 0; margin-top: .9mm; }
+.toc i { flex: 1; overflow: hidden; white-space: nowrap; direction: rtl; margin: 0 2mm; font-style: normal; letter-spacing: 1.2mm; height: 4mm; }
 .step, tr, blockquote, li, pre { break-inside: avoid; }
 img { display: block; width: auto; max-width: 100%%; max-height: 92mm; margin: 2mm 0; border: 1px solid #c9d3df; }
 img[src*='e3_14'] { max-height: 52mm; }  /* 아래가 거의 빈 화면이라 작게 */
@@ -91,7 +91,7 @@ for box in ("top-left", "top-right", "bottom-left", "bottom-center", "bottom-rig
 
 COVER = f"""<div class="cover"><div class="band"></div><div class="badge">학습 교안</div><div class="title">{TITLE}</div>
 <div class="sub">예제 3개로 배우는 업무 자동화<br>날씨 알림 · 문의 접수 폼 · AI 문의 분류</div>
-<div class="info">n8n 3.6.4 · Docker · Open-Meteo API · OpenAI / Ollama<br>약 3시간 30분 · 예제 3개 · 코딩 경험자 대상 실습 과정</div>
+<div class="info">n8n 3.6.4 · Docker · Open-Meteo API · OpenAI / Ollama<br>약 4시간 · 예제 3개 · 코딩 경험자 대상 실습 과정</div>
 <div class="teacher">강사&nbsp; 김대철</div>
 <div class="env">작성일&nbsp; 2026.12.16<br>실습 환경&nbsp; Windows + Docker Desktop + Chrome/Edge<br>실습 저장소&nbsp; https://{REPO}</div>
 <div class="note">교안의 화면과 결과는 실제로 실행해 얻은 것입니다. 날씨 · 시각 · AI 답장은<br>실행할 때마다 달라질 수 있으니, 내 화면과 조금 달라도 걱정하지 마세요.</div></div>"""
@@ -108,6 +108,8 @@ def build_html(pages=None):
     html = re.sub(r"(<p><img[^>]*></p>)(\s*<ol>.*?</ol>)?", r'<div class="step">\1\2</div>', html, flags=re.S)
     html = re.sub(r"<blockquote>(?=\s*<p><strong>확인)", '<blockquote class="ok">', html)
     # 장마다 쪽 이름을 따로 주어, 쪽 왼쪽 위에 장 제목이 나오게 한다. 쪽 이름이 바뀌면 새 쪽에서 시작한다
+    for c in md.toc_tokens:  # "완성 모습"은 장마다 있어서 목차에서 뺀다
+        c["children"] = [k for k in c["children"] if k["name"] != "완성 모습"]
     css, toc, out = CSS, "", []
     names = ["목차"] + [c["name"] for c in md.toc_tokens]
     head = "font: 8pt 'Malgun Gothic'; color: #6b7280; border-bottom: 1px solid #d1d9e3; padding-bottom: 1mm; vertical-align: bottom; margin-bottom: 3mm;"
