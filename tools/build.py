@@ -36,38 +36,70 @@ def copy_values():
     (ROOT / "workflows" / "복사용_값.txt").write_text("\n".join(out) + "\n", encoding="utf-8-sig")
 
 
+TITLE = "n8n 첫걸음"
+REPO = "github.com/sinaboro/n8n-tutorial"
+NAVY, ACCENT = "#1f3a5f", "#ea4b71"  # 다른 교안과 같은 남색 + n8n 분홍
+
 CSS = """
-@page { size: A4; margin: 16mm 17mm 17mm; }
+@page { size: A4; margin: 22mm 18mm 18mm;
+  @top-right { content: "%(title)s 학습 교안"; } @bottom-left { content: "강사 김대철"; }
+  @bottom-center { content: counter(page); } @bottom-right { content: "%(repo)s"; } }
+@page cover { margin: 0; @top-left { content: none; } @top-right { content: none; }
+  @bottom-left { content: none; } @bottom-center { content: none; } @bottom-right { content: none; } }
 * { box-sizing: border-box; }
-body { font: 10.5pt/1.7 'Malgun Gothic', sans-serif; color: #222; word-break: keep-all; overflow-wrap: anywhere; }
-.cover { height: 255mm; break-after: page; display: flex; flex-direction: column; justify-content: center; }
-.cover h1 { font-size: 44pt; margin: 0; color: #c2304b; line-height: 1.2; }
-.cover p { font-size: 15pt; margin: 4mm 0; }
-.cover small { font-size: 11pt; color: #555; }
-.toc { break-after: page; } .toc ul { list-style: none; padding-left: 0; } .toc ul ul { padding-left: 7mm; }
-.toc > .toc { columns: 2; } .toc > .toc > ul { margin: 0; }
-.toc > .toc > ul > li { break-inside: avoid; margin-top: 3mm; font-weight: bold; } .toc ul ul li { font-weight: normal; line-height: 1.6; }
-.toc a { color: #222; text-decoration: none; }
-h2 { break-before: page; font-size: 20pt; color: #c2304b; border-bottom: 2px solid #c2304b; padding-bottom: 2mm; margin: 0 0 5mm; }
-h2.first { break-before: auto; }
-h3 { font-size: 13.5pt; margin: 7mm 0 2mm; } h4 { font-size: 11.5pt; margin: 5mm 0 2mm; color: #c2304b; }
+body { font: 10.2pt/1.62 'Malgun Gothic', sans-serif; color: #222; word-break: keep-all; overflow-wrap: anywhere; margin: 0;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+/* 표지: 위 58%%는 남색, 아래는 흰색. 치수는 기존 교안과 같다 */
+.cover { page: cover; position: relative; width: 210mm; height: 296mm; overflow: hidden; }
+.cover div { position: absolute; left: 19.4mm; white-space: nowrap; line-height: 1; }
+.cover .band { left: 0; top: 0; width: 210mm; height: 172.3mm; background: %(navy)s; border-bottom: 2.1mm solid %(accent)s; }
+.cover .badge { top: 61mm; width: 34mm; height: 9mm; border-radius: 1mm; background: #f0a500; color: #fff; font-weight: bold;
+  font-size: 11pt; line-height: 9mm; text-align: center; }
+.cover .title { top: 86mm; color: #fff; font-size: 40pt; font-weight: bold; }
+.cover .sub { top: 107mm; color: #fff; font-size: 19pt; font-weight: bold; line-height: 10mm; }
+.cover .info { top: 135.5mm; color: #d6e2f0; font-size: 11.5pt; line-height: 8mm; }
+.cover .teacher { top: 222mm; color: %(navy)s; font-size: 15pt; font-weight: bold; }
+.cover .env { top: 231.5mm; color: #374151; font-size: 10.5pt; line-height: 8mm; }
+.cover .note { top: 264mm; color: #6b7280; font-size: 8.5pt; line-height: 6mm; }
+h2 { font-size: 18pt; line-height: 1.3; color: #fff; background: %(navy)s; border-left: 2.1mm solid %(accent)s; border-radius: 1.4mm;
+  padding: 4mm 5mm; margin: 0 0 6mm; }
+h3 { font-size: 13.5pt; color: %(navy)s; margin: 7mm 0 2mm; } h4 { font-size: 11.3pt; margin: 5mm 0 2mm; color: #03588c; }
 h2, h3, h4, h3 + p, p:has(+ .step) { break-after: avoid; }
+.toc a { display: flex; color: #374151; text-decoration: none; font-size: 9.6pt; line-height: 4.9mm; padding-left: 6mm; }
+.toc a.ch { color: #111; font-weight: bold; font-size: 10.8pt; line-height: 5.8mm; padding: 0; margin-top: 1.1mm; }
+.toc i { flex: 1; overflow: hidden; white-space: nowrap; direction: rtl; margin: 0 2mm; font-style: normal; letter-spacing: 1.2mm; height: 5mm; }
 .step, tr, blockquote, li, pre { break-inside: avoid; }
-img { display: block; width: 100%; max-height: 98mm; object-fit: contain; object-position: left; margin: 2mm 0; }
-.step img { border: 1px solid #bbb; width: auto; max-width: 100%; }
+img { display: block; width: auto; max-width: 100%%; max-height: 92mm; margin: 2mm 0; border: 1px solid #c9d3df; }
+img[src*='e3_14'] { max-height: 52mm; }  /* 아래가 거의 빈 화면이라 작게 */
 p { margin: 2mm 0; } ol, ul { margin: 2mm 0; padding-left: 7mm; } li { margin: .8mm 0; }
-code { font-family: D2Coding, Consolas, 'Malgun Gothic', monospace; background: #f0f1f3; padding: 0 1mm; font-size: 9.5pt; }
-pre { background: #f0f1f3; border-left: 3px solid #888; padding: 2.5mm 4mm; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; margin: 2.5mm 0; }
-pre code { padding: 0; background: none; }
-blockquote { margin: 3mm 0; padding: 2mm 4mm; background: #fff6e5; border-left: 3px solid #e69a17; }
+code { font-family: D2Coding, Consolas, 'Malgun Gothic', monospace; color: #c2185b; font-size: 9.5pt; }
+pre { background: #f6f8fa; border-left: .8mm solid #03588c; padding: 2.5mm 4mm; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; margin: 2.5mm 0; }
+pre code { color: #222; }
+blockquote { margin: 3mm 0; padding: 2mm 4mm; background: #fff7e8; border-left: 1mm solid #e8890c; }
 blockquote.ok { background: #eaf6ec; border-color: #2f9247; } blockquote p { margin: 0; }
 td { overflow-wrap: break-word; }
-table { border-collapse: collapse; width: 100%; margin: 3mm 0; font-size: 9.8pt; line-height: 1.5; }
-th, td { border: 1px solid #ccc; padding: 1.6mm 2.4mm; text-align: left; vertical-align: top; } th { background: #f5e3e6; }
-"""
+table { border-collapse: collapse; width: 100%%; margin: 3mm 0; font-size: 9.6pt; line-height: 1.5; }
+th, td { border: 1px solid #c9d3df; padding: 1.6mm 2.4mm; text-align: left; vertical-align: top; }
+th { background: %(navy)s; color: #fff; white-space: nowrap; } tr:nth-child(even) td { background: #f7f9fb; }
+""" % {"title": TITLE, "repo": REPO, "navy": NAVY, "accent": ACCENT}
+# 쪽 위아래에 들어가는 작은 글씨 모양
+for box in ("top-left", "top-right", "bottom-left", "bottom-center", "bottom-right"):
+    line = "border-bottom: 1px solid #d1d9e3; padding-bottom: 1mm; vertical-align: bottom; margin-bottom: 3mm;" if box[0] == "t" else \
+           "border-top: 1px solid #d1d9e3; padding-top: 1mm; vertical-align: top; margin-top: 4mm;"
+    CSS = CSS.replace(f"@{box} {{ content: \"", f"@{box} {{ font: 8pt 'Malgun Gothic'; color: #6b7280; {line} content: \"")\
+             .replace(f"@{box} {{ content: counter", f"@{box} {{ font: 8pt 'Malgun Gothic'; color: #6b7280; {line} content: counter")
+
+COVER = f"""<div class="cover"><div class="band"></div><div class="badge">학습 교안</div><div class="title">{TITLE}</div>
+<div class="sub">예제 3개로 배우는 업무 자동화<br>날씨 알림 · 문의 접수 폼 · AI 문의 분류</div>
+<div class="info">n8n 3.6.4 · Docker · Open-Meteo API · OpenAI / Ollama<br>약 3시간 30분 · 예제 3개 · 코딩 경험자 대상 실습 과정</div>
+<div class="teacher">강사&nbsp; 김대철</div>
+<div class="env">작성일&nbsp; 2026.12.16<br>실습 환경&nbsp; Windows + Docker Desktop + Chrome/Edge<br>실습 저장소&nbsp; https://{REPO}</div>
+<div class="note">교안의 화면과 결과는 실제로 실행해 얻은 것입니다. 날씨 · 시각 · AI 답장은<br>실행할 때마다 달라질 수 있으니, 내 화면과 조금 달라도 걱정하지 마세요.</div></div>"""
 
 
-def build_html():
+def build_html(pages=None):
+    """pages: 제목 id → 쪽 번호. 첫 번째 인쇄에서는 아직 몰라서 비워 둔다."""
+    pages = pages or {}
     md = markdown.Markdown(extensions=["tables", "fenced_code", "toc"], extension_configs={"toc": {"toc_depth": "2-3"}})
     body = re.sub(r"^# .*?\n(?=## )", "", text, count=1, flags=re.S)
     body = re.sub(r"(?m)^(>.*)\n\n(?=>)", r"\1\n\n<!-- -->\n\n", body)  # 이어진 안내 상자가 하나로 합쳐지지 않게 한다
@@ -75,24 +107,38 @@ def build_html():
     # 그림과 바로 뒤 번호 설명을 한 덩어리로 묶는다. 쪽이 바뀌어도 그림과 설명이 떨어지지 않는다
     html = re.sub(r"(<p><img[^>]*></p>)(\s*<ol>.*?</ol>)?", r'<div class="step">\1\2</div>', html, flags=re.S)
     html = re.sub(r"<blockquote>(?=\s*<p><strong>확인)", '<blockquote class="ok">', html)
-    html = html.replace("<h2 ", '<h2 class="first" ', 1)
-    cover = ("<div class='cover'><h1>n8n 첫걸음</h1><p>예제 3개로 배우는 업무 자동화</p>"
-             "<small>n8n 3.6.4 · Docker · 화면을 보며 따라 하는 실습 교안<br>강사 김대철</small></div>")
-    return (f"<!doctype html><html lang='ko'><meta charset='utf-8'><title>n8n 첫걸음</title><style>{CSS}</style>"
-            f"<body>{cover}<div class='toc'><h2 class='first'>차례</h2>{md.toc}</div>{html}</body></html>")
+    # 장마다 쪽 이름을 따로 주어, 쪽 왼쪽 위에 장 제목이 나오게 한다. 쪽 이름이 바뀌면 새 쪽에서 시작한다
+    css, toc, out = CSS, "", []
+    names = ["목차"] + [c["name"] for c in md.toc_tokens]
+    head = "font: 8pt 'Malgun Gothic'; color: #6b7280; border-bottom: 1px solid #d1d9e3; padding-bottom: 1mm; vertical-align: bottom; margin-bottom: 3mm;"
+    for i, name in enumerate(names):
+        css += f'@page c{i} {{ @top-left {{ {head} content: "{name}"; }} }}\n.c{i} {{ page: c{i}; }}\n'
+    for c in md.toc_tokens:
+        for t, cls in [(c, "ch")] + [(k, "") for k in c["children"]]:
+            toc += f'<a class="{cls}" href="#{t["id"]}"><span>{t["name"]}</span><i>{"." * 120}</i><span>{pages.get(t["id"], "")}</span></a>'
+    for i, part in enumerate(re.split(r"(?=<h2 )", html)[1:], 1):
+        out.append(f'<section class="c{i}">{part}</section>')
+    return (f"<!doctype html><html lang='ko'><meta charset='utf-8'><title>{TITLE} 학습 교안</title><style>{css}</style>"
+            f"<body>{COVER}<section class='toc c0'><h2>목차</h2>{toc}</section>{''.join(out)}</body></html>"), md
 
 
 def build_pdf():
     page = DOCS / "_print.html"  # 그림 상대 경로가 맞도록 docs 안에 잠깐 만든다
-    page.write_text(build_html(), encoding="utf-8")
+    pages = {}
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        raw = Path(tmp) / "raw.pdf"
-        subprocess.run([EDGE, "--headless", "--disable-gpu", f"--user-data-dir={tmp}/edge", "--no-pdf-header-footer",
-                        f"--print-to-pdf={raw}", page.as_uri()], check=True, timeout=180, capture_output=True)
-        doc = fitz.open(raw)
-        for i, p in enumerate(doc):  # 표지를 뺀 모든 쪽 아래에 쪽 번호를 찍는다
-            if i:
-                p.insert_text((p.rect.width / 2 - 6, p.rect.height - 22), str(i + 1), fontsize=9, color=(.4, .4, .4))
+        for n in range(2):  # 첫 번째는 쪽 번호를 알아내려고, 두 번째는 목차에 번호를 넣어 인쇄한다
+            html, md = build_html(pages)
+            page.write_text(html, encoding="utf-8")
+            raw = Path(tmp) / f"raw{n}.pdf"
+            subprocess.run([EDGE, "--headless", "--disable-gpu", f"--user-data-dir={tmp}/edge", "--no-pdf-header-footer",
+                            f"--print-to-pdf={raw}", page.as_uri()], check=True, timeout=180, capture_output=True)
+            doc = fitz.open(raw)
+            ids = [(t["id"], t["name"], lv) for c in md.toc_tokens for t, lv in [(c, 1)] + [(k, 2) for k in c["children"]]]
+            links = [k["page"] + 1 for p in doc for k in sorted(p.get_links(), key=lambda k: k["from"].y0) if k["kind"] in (fitz.LINK_GOTO, fitz.LINK_NAMED) and k.get("page", -1) >= 0]
+            assert len(links) == len(ids), (len(links), len(ids))
+            pages = {i: p for (i, _, _), p in zip(ids, links)}
+        doc.set_toc([[lv, name, pages[i]] for i, name, lv in ids])  # PDF 책갈피
+        doc.set_metadata({"title": f"{TITLE} 학습 교안", "author": "김대철"})
         doc.save(PDF, garbage=4, deflate=True)
         print(PDF.name, len(doc), "쪽", round(PDF.stat().st_size / 1e6, 1), "MB")
         doc.close()
