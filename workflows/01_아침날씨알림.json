@@ -17,7 +17,7 @@
         0,
         0
       ],
-      "id": "12d8ab0a-b441-4374-889a-4b0e67ef9777",
+      "id": "43a8e391-63c2-43bb-b01a-f863f768098d",
       "name": "Schedule Trigger"
     },
     {
@@ -31,7 +31,7 @@
         224,
         0
       ],
-      "id": "05a32fd7-46b8-4a7f-8d1f-bcf2c7be3415",
+      "id": "ee0d2685-f18e-4eb5-ab79-baf0f89fcd6d",
       "name": "HTTP Request"
     },
     {
@@ -45,7 +45,7 @@
           },
           "conditions": [
             {
-              "id": "6e4f024c-9b56-48d7-b496-9235a840f106",
+              "id": "5d4c22d2-ad1a-4575-b94c-338c66cc4e06",
               "leftValue": "={{ $json.daily.precipitation_probability_max[0] }}",
               "rightValue": 50,
               "operator": {
@@ -64,7 +64,7 @@
         448,
         0
       ],
-      "id": "778636c3-8fad-49af-9f19-ca6b45ae741d",
+      "id": "6304ba69-f9ce-4f69-9ff1-e833ded04f38",
       "name": "If"
     },
     {
@@ -72,7 +72,7 @@
         "assignments": {
           "assignments": [
             {
-              "id": "722b10c6-2ca1-49a5-8d06-a2941e257340",
+              "id": "3897e827-636b-426f-9900-d708d0e62ab6",
               "name": "message",
               "value": "=☔ 우산 챙기세요! 비 올 확률 {{ $json.daily.precipitation_probability_max[0] }}%, 최고 {{ $json.daily.temperature_2m_max[0] }}도",
               "type": "string"
@@ -87,7 +87,7 @@
         672,
         -96
       ],
-      "id": "a628779b-6bc3-4663-ab9a-8adf3812c4bb",
+      "id": "0ef6f1c9-74d7-4ba6-979b-37233d14571b",
       "name": "Edit Fields"
     },
     {
@@ -95,7 +95,7 @@
         "assignments": {
           "assignments": [
             {
-              "id": "cb4719ca-e7f0-4e98-bcee-435a9177d10e",
+              "id": "3b51a6bd-8c99-4554-9e75-0562e72fde45",
               "name": "message",
               "value": "=🌤 오늘은 우산 없이 나가도 됩니다. 최고 {{ $json.daily.temperature_2m_max[0] }}도, 최저 {{ $json.daily.temperature_2m_min[0] }}도",
               "type": "string"
@@ -110,8 +110,25 @@
         672,
         96
       ],
-      "id": "3ee18cb6-ceca-4a25-bdde-d6eaf1ce3a9d",
+      "id": "67366c01-9768-4602-a907-cf0cdb778fa8",
       "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "fromEmail": "change-me@example.com",
+        "toEmail": "change-me@example.com",
+        "subject": "오늘의 날씨",
+        "html": "={{ $json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        896,
+        96
+      ],
+      "id": "63decefc-62f5-4148-b43c-e434ca2a5c3f",
+      "name": "Send an Email"
     }
   ],
   "connections": {
@@ -149,6 +166,28 @@
         [
           {
             "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
             "type": "main",
             "index": 0
           }
