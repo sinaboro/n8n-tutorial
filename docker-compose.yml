@@ -8,6 +8,8 @@ services:
     # 교안 화면과 같게 보이도록 버전을 고정했다. (2026-12 안정판)
     image: n8nio/n8n:3.6.4
     container_name: n8n-tutorial
+    # PC 를 껐다 켜도 Docker Desktop 이 켜지면 저절로 다시 켜진다. 직접 끈 것은 켜지 않는다.
+    restart: unless-stopped
     ports:
       # 내 PC 에서만 접속된다. 앞의 127.0.0.1 을 빼면 같은 네트워크의 남도 들어온다.
       - "127.0.0.1:5678:5678"
@@ -26,6 +28,7 @@ services:
     image: ollama/ollama:0.40.22
     container_name: n8n-tutorial-ollama
     profiles: ["ollama"]
+    restart: unless-stopped
     volumes:
       # 내려받은 AI 모델(약 3.3GB)이 저장되는 곳. 다시 켜도 또 받지 않는다.
       - ollama_data:/root/.ollama

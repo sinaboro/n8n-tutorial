@@ -6,6 +6,7 @@ PDF 인쇄에는 Edge(윈도우 기본 설치)를 쓴다.
 import re
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 import fitz
@@ -90,8 +91,8 @@ for box in ("top-left", "top-right", "bottom-left", "bottom-center", "bottom-rig
              .replace(f"@{box} {{ content: counter", f"@{box} {{ font: 8pt 'Malgun Gothic'; color: #6b7280; {line} content: counter")
 
 COVER = f"""<div class="cover"><div class="band"></div><div class="badge">학습 교안</div><div class="title">{TITLE}</div>
-<div class="sub">예제 3개로 배우는 업무 자동화<br>날씨 알림 · 밸런스 게임 · AI 고민 상담소</div>
-<div class="info">n8n 3.6.4 · Docker · Open-Meteo API · Gmail · OpenAI / Ollama<br>약 4시간 · 예제 3개 · 코딩 경험자 대상 실습 과정</div>
+<div class="sub">예제 4개로 배우는 업무 자동화<br>날씨 알림 · 밸런스 게임 · AI 고민 상담소 · 취업 뉴스 비서</div>
+<div class="info">n8n 3.6.4 · Docker · Open-Meteo API · Gmail · OpenAI / Ollama<br>약 5시간 30분 · 예제 4개 · 코딩 경험자 대상 실습 과정</div>
 <div class="teacher">강사&nbsp; 김대철</div>
 <div class="env">작성일&nbsp; 2026.12.16<br>실습 환경&nbsp; Windows + Docker Desktop + Chrome/Edge<br>실습 저장소&nbsp; https://{REPO}</div>
 <div class="note">교안의 화면과 결과는 실제로 실행해 얻은 것입니다. 날씨 · 시각 · AI 답장은<br>실행할 때마다 달라질 수 있으니, 내 화면과 조금 달라도 걱정하지 마세요.</div></div>"""
@@ -124,6 +125,15 @@ def build_html(pages=None):
             f"<body>{COVER}<section class='toc c0'><h2>목차</h2>{toc}</section>{''.join(out)}</body></html>"), md
 
 
+def wait_pdf(path):
+    """Edge 는 PDF 를 다 쓰기 전에 명령이 먼저 끝날 때가 있다. 파일 끝 표시(%%EOF)가 보일 때까지 기다린다."""
+    for _ in range(120):
+        if path.exists() and b"%%EOF" in path.read_bytes()[-1024:]:
+            return
+        time.sleep(1)
+    raise TimeoutError(f"PDF 가 만들어지지 않았다: {path}")
+
+
 def build_pdf():
     page = DOCS / "_print.html"  # 그림 상대 경로가 맞도록 docs 안에 잠깐 만든다
     pages = {}
@@ -134,6 +144,7 @@ def build_pdf():
             raw = Path(tmp) / f"raw{n}.pdf"
             subprocess.run([EDGE, "--headless", "--disable-gpu", f"--user-data-dir={tmp}/edge", "--no-pdf-header-footer",
                             f"--print-to-pdf={raw}", page.as_uri()], check=True, timeout=180, capture_output=True)
+            wait_pdf(raw)
             doc = fitz.open(raw)
             ids = [(t["id"], t["name"], lv) for c in md.toc_tokens for t, lv in [(c, 1)] + [(k, 2) for k in c["children"]]]
             links = [k["page"] + 1 for p in doc for k in sorted(p.get_links(), key=lambda k: k["from"].y0) if k["kind"] in (fitz.LINK_GOTO, fitz.LINK_NAMED) and k.get("page", -1) >= 0]
