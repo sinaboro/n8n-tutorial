@@ -26,7 +26,7 @@ def copy_values():
         if m.group(1):
             head = m.group(1)
             continue
-        if head.startswith("4-10"):  # 값이 아니라 AI 답 예시라서 뺀다
+        if m.group(2).startswith("첫째 답"):  # 값이 아니라 AI 답 예시라서 뺀다
             continue
         if head != last:
             out += ["", f"[{head}]"]
@@ -90,7 +90,7 @@ for box in ("top-left", "top-right", "bottom-left", "bottom-center", "bottom-rig
              .replace(f"@{box} {{ content: counter", f"@{box} {{ font: 8pt 'Malgun Gothic'; color: #6b7280; {line} content: counter")
 
 COVER = f"""<div class="cover"><div class="band"></div><div class="badge">학습 교안</div><div class="title">{TITLE}</div>
-<div class="sub">예제 3개로 배우는 업무 자동화<br>날씨 알림 · 문의 접수 폼 · AI 문의 분류</div>
+<div class="sub">예제 3개로 배우는 업무 자동화<br>날씨 알림 · 밸런스 게임 · AI 고민 상담소</div>
 <div class="info">n8n 3.6.4 · Docker · Open-Meteo API · Gmail · OpenAI / Ollama<br>약 4시간 · 예제 3개 · 코딩 경험자 대상 실습 과정</div>
 <div class="teacher">강사&nbsp; 김대철</div>
 <div class="env">작성일&nbsp; 2026.12.16<br>실습 환경&nbsp; Windows + Docker Desktop + Chrome/Edge<br>실습 저장소&nbsp; https://{REPO}</div>

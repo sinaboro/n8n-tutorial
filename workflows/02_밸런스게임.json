@@ -1,0 +1,217 @@
+{
+  "name": "2. 밸런스 게임",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "평생 하나만 먹는다면?",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "이름"
+            },
+            {
+              "fieldLabel": "선택",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "라면"
+                  },
+                  {
+                    "option": "떡볶이"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "이유",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0bc59de7-ac1b-4a98-8915-d5bc74644a2c",
+      "name": "On form submission"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "투표목록"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.이름 }}",
+            "pick": "={{ $json.선택 }}",
+            "reason": "={{ $json.이유 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "pick",
+              "displayName": "pick",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "32675fd4-ed25-4f46-87bf-00c18c929ce4",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c638ad5b-e96e-46e3-a1af-c050eb1d475a",
+              "leftValue": "={{ $json.pick }}",
+              "rightValue": "라면",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "4fb020f7-c413-4b7b-a8f3-246bbc111eaa",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "🍜 당신은 라면파!",
+        "completionMessage": "={{ $json.name }}님은 {{ $json.id }}번째 참가자입니다. 국물까지 책임지는 의리파시군요.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "02d59e0e-59a4-4981-ab55-0651b8536e88",
+      "name": "Form"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "🌶️ 당신은 떡볶이파!",
+        "completionMessage": "={{ $json.name }}님은 {{ $json.id }}번째 참가자입니다. 매운맛도 즐기는 도전파시군요.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        672,
+        96
+      ],
+      "id": "29fce550-1f29-45f1-9044-8e000ed305cb",
+      "name": "Form1"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,227 @@
+{
+  "name": "3. AI 고민 상담소",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI 고민 상담소",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "이름"
+            },
+            {
+              "fieldLabel": "고민",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "말투",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "친구"
+                  },
+                  {
+                    "option": "선생님"
+                  },
+                  {
+                    "option": "할머니"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bda4c052-f7f7-4473-ab97-775e6042412f",
+      "name": "On form submission"
+    },
+    {
+      "parameters": {
+        "text": "=말투: {{ $json.말투 }} / 고민: {{ $json.고민 }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "category",
+              "description": "고민 종류. 공부, 진로, 친구, 연애, 기타 중 하나만 고른다"
+            },
+            {
+              "name": "reply",
+              "description": "고른 말투로 쓴 답장. 3문장으로 쓴다"
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "당신은 고민 상담사입니다. 고민을 읽고 category 를 하나 고르세요. reply 에는 답장을 직접 지어서 한글로만 쓰세요. 말투에 적힌 사람이 되어 말하세요. 친구는 편한 반말, 선생님은 공손한 존댓말, 할머니는 손주에게 하는 다정한 반말입니다. 먼저 공감해 주고, 오늘 해 볼 수 있는 방법을 한 가지 알려 주세요. 따옴표와 괄호는 쓰지 마세요. 빈칸으로 두지 마세요."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b858c3cd-1cb5-430e-a3c9-53c43c0ad3c1",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "model": "gemma3:4b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        296,
+        232
+      ],
+      "id": "5d5073d1-7ed8-4a63-93e0-37a6178343cd",
+      "name": "Ollama Chat Model"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "상담기록"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('On form submission').item.json.이름 }}",
+            "worry": "={{ $('On form submission').item.json.고민 }}",
+            "category": "={{ $json.output.category }}",
+            "reply": "={{ $json.output.reply }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "worry",
+              "displayName": "worry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reply",
+              "displayName": "reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        0
+      ],
+      "id": "e3621aa7-1af9-41c4-8d17-d12ac3491811",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "=[{{ $json.category }}] 고민 상담 결과",
+        "completionMessage": "={{ $json.reply }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        800,
+        0
+      ],
+      "id": "ec5aa5eb-74c2-4c9c-8aac-71bc698bd3da",
+      "name": "Form"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
