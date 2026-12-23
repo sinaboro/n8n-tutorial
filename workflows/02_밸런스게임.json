@@ -21,7 +21,8 @@
                     "option": "떡볶이"
                   }
                 ]
-              }
+              },
+              "requiredField": true
             },
             {
               "fieldLabel": "이유",
