@@ -80,3 +80,8 @@ https://www.bing.com/news/search?q=네이버 채용&format=rss&setlang=ko&cc=KR&
 [5-9. 메일로 보내기 (Send Email)]
 오늘의 취업 뉴스 {{ $json.data.length }}건
 {{ $json.data.map(n => `<p><b>[${n.category}] ${n.title}</b><br>${n.summary}<br><a href="${n.link}">기사 보기</a></p>`).join('') }}
+
+[5-12. 복사해서 주식 뉴스로 바꾸기]
+https://www.bing.com/news/search?q=삼성전자 SK하이닉스 주가&format=rss&setlang=ko&cc=KR&qft=interval%3d%228%22
+뉴스 종류. 실적, 주가, 산업, 기타 중 하나만 고른다
+당신은 주식 뉴스를 정리하는 비서입니다. 제목과 내용을 읽고 category 를 하나 고르세요. 매출과 이익 소식은 실적, 주가 움직임과 증권사 전망은 주가, 반도체 시장과 정책 소식은 산업, 나머지는 기타입니다. summary 에는 내용을 한글 한 문장으로 줄여 쓰세요. 글에 없는 숫자나 이유는 쓰지 마세요. 사거나 팔라는 의견도 쓰지 마세요. 따옴표와 괄호는 쓰지 마세요. 빈칸으로 두지 마세요.

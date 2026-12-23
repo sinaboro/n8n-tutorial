@@ -1,0 +1,317 @@
+{
+  "name": "4-2. 주식 뉴스 비서",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2c9ed5be-946a-4211-a314-64bc44ceab57",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://www.bing.com/news/search?q=삼성전자 SK하이닉스 주가&format=rss&setlang=ko&cc=KR&qft=interval%3d%228%22",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c35d3405-fc30-401e-8602-da19d416d2ff",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "주식뉴스"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "title",
+              "keyValue": "={{ $json.title }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "66cfee48-d8a1-4df9-9443-dd082b7aec65",
+      "name": "If row does not exist"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "b1e145d8-2717-4582-9e51-a52168f89335",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "text": "=제목: {{ $json.title }} / 내용: {{ $json.contentSnippet }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "category",
+              "description": "뉴스 종류. 실적, 주가, 산업, 기타 중 하나만 고른다"
+            },
+            {
+              "name": "summary",
+              "description": "뉴스 내용을 한 문장으로 줄인 글"
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "당신은 주식 뉴스를 정리하는 비서입니다. 제목과 내용을 읽고 category 를 하나 고르세요. 매출과 이익 소식은 실적, 주가 움직임과 증권사 전망은 주가, 반도체 시장과 정책 소식은 산업, 나머지는 기타입니다. summary 에는 내용을 한글 한 문장으로 줄여 쓰세요. 글에 없는 숫자나 이유는 쓰지 마세요. 사거나 팔라는 의견도 쓰지 마세요. 따옴표와 괄호는 쓰지 마세요. 빈칸으로 두지 마세요."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "34c1e6e5-b3dd-4e7a-b191-43868d446a3e",
+      "name": "Information Extractor",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "model": "gemma3:4b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        832,
+        208
+      ],
+      "id": "3b72e5e5-7b5b-4797-bb0b-294c79479580",
+      "name": "Ollama Chat Model"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "주식뉴스"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $('Limit').item.json.title }}",
+            "category": "={{ $json.output.category }}",
+            "summary": "={{ $json.output.summary }}",
+            "link": "={{ $('Limit').item.json.link }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "3a4602e7-d1bf-42dd-b2e7-5924c56080ef",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        0
+      ],
+      "id": "366944f6-bdff-4003-8504-5a2230588a6d",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "fromEmail": "change-me@example.com",
+        "toEmail": "change-me@example.com",
+        "subject": "=오늘의 주식 뉴스 {{ $json.data.length }}건",
+        "html": "={{ $json.data.map(n => `<p><b>[${n.category}] ${n.title}</b><br>${n.summary}<br><a href=\"${n.link}\">기사 보기</a></p>`).join('') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1696,
+        0
+      ],
+      "id": "feb5ab29-fe45-4548-9d0a-45a174654985",
+      "name": "Send an Email"
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "If row does not exist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If row does not exist": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
