@@ -97,9 +97,9 @@ for box in ("top-left", "top-right", "bottom-left", "bottom-center", "bottom-rig
 
 COVER = f"""<div class="cover"><div class="band"></div><div class="badge">학습 교안</div><div class="title">{TITLE}</div>
 <div class="sub">예제 4개로 배우는 업무 자동화<br>날씨 알림 · 밸런스 게임 · AI 고민 상담소 · 취업 뉴스 비서</div>
-<div class="info">n8n 3.6.4 · Docker · Open-Meteo API · Gmail · OpenAI / Ollama<br>약 5시간 30분 · 예제 4개 · 코딩 경험자 대상 실습 과정</div>
+<div class="info">n8n 3.6.4 · Docker · Open-Meteo API · Gmail · OpenAI / Ollama<br>약 5시간 30분 · 예제 4개 · 코딩을 몰라도 되는 실습 과정</div>
 <div class="teacher">강사&nbsp; 김대철</div>
-<div class="env">작성일&nbsp; 2026.12.16<br>실습 환경&nbsp; Windows + Docker Desktop + Chrome/Edge<br>실습 저장소&nbsp; https://{REPO}</div>
+<div class="env">작성일&nbsp; 2026.12.23<br>실습 환경&nbsp; Windows + Docker Desktop + Chrome/Edge<br>실습 저장소&nbsp; https://{REPO}</div>
 <div class="note">교안의 화면과 결과는 실제로 실행해 얻은 것입니다. 날씨 · 시각 · AI 답장은<br>실행할 때마다 달라질 수 있으니, 내 화면과 조금 달라도 걱정하지 마세요.</div></div>"""
 
 
