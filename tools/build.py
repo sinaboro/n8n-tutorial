@@ -22,10 +22,15 @@ text = (DOCS / "교안.md").read_text(encoding="utf-8")
 def copy_values():
     """본문의 text 상자를 절 제목과 함께 모아 복사용_값.txt 로 만든다."""
     out = ["n8n 첫걸음 - 복사용 값", "", "{{ }} 가 들어간 값은 칸에 = 를 먼저 친 다음 붙여넣으세요."]
-    head = last = ""
+    head = last = num = ""
     for m in re.finditer(r"^#{3,4} ([^\n]+)$|^```text\n(.*?)\n```", text, re.M | re.S):
         if m.group(1):
             head = m.group(1)
+            n = re.match(r"\d+-\d+", head)
+            if m.group(0).startswith("### "):
+                num = n.group() if n else ""
+            elif num:  # 작은 제목에도 절 번호를 붙여 찾기 쉽게 한다
+                head = f"{num} {head}"
             continue
         if m.group(2).startswith("첫째 답"):  # 값이 아니라 AI 답 예시라서 뺀다
             continue

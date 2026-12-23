@@ -11,14 +11,16 @@ https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&daily=tem
 [2-4. 비가 올까? (If)]
 {{ $json.daily.precipitation_probability_max[0] }}
 
-[우산 문구: 기준값 0]
+[2-5 우산 문구: 기준값 0]
 ☔ 우산 챙기세요! 비 올 확률 {{ $json.daily.precipitation_probability_max[0] }}%, 최고 {{ $json.daily.temperature_2m_max[0] }}도
 
-[맑은 날 문구: 기준값 101]
+[2-5 맑은 날 문구: 기준값 101]
 🌤 오늘은 우산 없이 나가도 됩니다. 최고 {{ $json.daily.temperature_2m_max[0] }}도, 최저 {{ $json.daily.temperature_2m_min[0] }}도
 
-[2-7. 메일로 보내기 (Send Email)]
+[2-7 ② 메일 계정 연결하기]
 smtp.gmail.com
+
+[2-7 ③ 받는 사람과 내용 적기]
 {{ $json.message }}
 
 [3-3. 표에 저장하기 (Data table)]
